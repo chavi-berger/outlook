@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <title>טופס שליחת טיוטות Outlook</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 400px;
+            margin: 30px auto;
+        }
+        label { font-weight: bold; display: block; margin-top: 15px; }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px;
+            width: 100%;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>פתיחת טיוטות מייל ב-Outlook</h2>
+
+    <form id="mailForm">
+        <label>נושא</label>
+        <input type="text" id="subject" required>
+
+        <label>נמענים (מופרדים בפסיק)</label>
+        <input type="text" id="recipients" required>
+
+        <label>גוף ההודעה</label>
+        <textarea id="body" rows="5" required></textarea>
+
+        <button type="submit">שלח</button>
+    </form>
+
+    <script>
+        const form = document.getElementById("mailForm");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const subject = document.getElementById("subject").value;
+            const recipients = document.getElementById("recipients").value.split(",").map(r => r.trim());
+            const body = document.getElementById("body").value;
+
+            // שולחים JSON תקין ל-C# Helper
+            const payload = {
+                Subject: subject,
+                Recipients: recipients,
+                Body: body
+            };
+
+            try {
+                const response = await fetch("http://localhost:3001/createDraft", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert("הנתונים נשלחו ל-helper המקומי!");
+                } else {
+                    alert("שגיאה בשליחה ל-helper. בדקי שהאפליקציה המקומית רצה.");
+                }
+            } catch (error) {
+                alert("לא ניתן להתחבר ל-helper המקומי. אולי הוא לא פועל?");
+                console.error(error);
+            }
+        });
+    </script>
+
+</body>
+</html>
